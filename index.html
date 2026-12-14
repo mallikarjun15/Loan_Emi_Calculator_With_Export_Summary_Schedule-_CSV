@@ -1,0 +1,210 @@
+<!--
+  Project: Loan EMI Calculator (INR)
+  Author: Mallikarjun Maralinganavar
+  Date: December 2026
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Mallikarjun Maralinganavar" />
+  <meta name="description" content="Loan EMI Calculator in INR with separate year/month sliders and CSV amortization schedule export." />
+  <title>Loan EMI Calculator (₹)</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="calculator-card">
+    <header class="card-header">
+      <div>
+        <h1>Loan EMI Calculator</h1>
+        <p class="subtitle">Monthly installments and Total interest in INR (₹)</p>
+      </div>
+      <button type="button" id="resetBtn" class="btn-reset">Reset</button>
+    </header>
+
+    <div class="calculator-grid">
+      <!-- ==================== LEFT COLUMN: USER INPUTS ==================== -->
+      <section class="inputs-section" aria-label="Loan Inputs">
+
+        <!-- 1. Loan Amount (Starts empty) -->
+        <div class="input-group">
+          <div class="label-row">
+            <label for="amountInput">Loan Amount</label>
+            <div class="input-wrapper">
+              <span class="prefix">₹</span>
+              <input
+                type="number"
+                id="amountInput"
+                min="0"
+                max="100000000"
+                step="1000"
+                placeholder="0"
+                aria-describedby="amountError"
+              />
+            </div>
+          </div>
+          <input
+            type="range"
+            id="amountSlider"
+            min="0"
+            max="10000000"
+            step="10000"
+            value="0"
+            aria-label="Loan Amount Slider"
+          />
+          <p class="error-msg" id="amountError" role="alert"></p>
+        </div>
+
+        <!-- 2. Annual Interest Rate (Float, starts empty) -->
+        <div class="input-group">
+          <div class="label-row">
+            <label for="rateInput">Annual Interest Rate</label>
+            <div class="input-wrapper">
+              <input
+                type="number"
+                id="rateInput"
+                min="0"
+                max="50"
+                step="any"
+                placeholder="0"
+                inputmode="decimal"
+                aria-describedby="rateError"
+              />
+              <span class="suffix">%</span>
+            </div>
+          </div>
+          <input
+            type="range"
+            id="rateSlider"
+            min="0"
+            max="30"
+            step="0.05"
+            value="0"
+            aria-label="Annual Interest Rate Slider"
+          />
+          <p class="error-msg" id="rateError" role="alert"></p>
+        </div>
+
+        <!-- 3. Loan Tenure (Separate Year and Month sliders, inputs start empty) -->
+        <div class="tenure-block">
+          <div class="tenure-header">
+            <span class="tenure-title">Loan Tenure</span>
+            <span class="tenure-badge" id="totalTenureBadge">Total: 0 months</span>
+          </div>
+
+          <!-- 3a. Years -->
+          <div class="input-group">
+            <div class="label-row">
+              <label for="yearsInput">Years</label>
+              <div class="input-wrapper small-box">
+                <input
+                  type="number"
+                  id="yearsInput"
+                  min="0"
+                  max="30"
+                  step="1"
+                  placeholder="0"
+                  aria-describedby="tenureError"
+                />
+                <span class="suffix">Yr</span>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="yearsSlider"
+              min="0"
+              max="30"
+              step="1"
+              value="0"
+              aria-label="Loan Tenure Years Slider"
+            />
+          </div>
+
+          <!-- 3b. Months -->
+          <div class="input-group">
+            <div class="label-row">
+              <label for="monthsInput">Months</label>
+              <div class="input-wrapper small-box">
+                <input
+                  type="number"
+                  id="monthsInput"
+                  min="0"
+                  max="11"
+                  step="1"
+                  placeholder="0"
+                  aria-describedby="tenureError"
+                />
+                <span class="suffix">Mo</span>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="monthsSlider"
+              min="0"
+              max="11"
+              step="1"
+              value="0"
+              aria-label="Loan Tenure Months Slider"
+            />
+          </div>
+
+          <p class="error-msg" id="tenureError" role="alert"></p>
+        </div>
+      </section>
+
+      <!-- ==================== RIGHT COLUMN: RESULTS ==================== -->
+      <section class="results-section" id="resultsSection" aria-live="polite">
+        <div class="emi-highlight">
+          <span class="result-label">Monthly EMI</span>
+          <div class="emi-value" id="emiOutput">—</div>
+        </div>
+
+        <div class="breakdown-list">
+          <div class="breakdown-row">
+            <span>Principal Amount</span>
+            <strong id="principalOutput">—</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Total Interest</span>
+            <strong id="interestOutput">—</strong>
+          </div>
+          <div class="breakdown-row total-row">
+            <span>Total Payable</span>
+            <strong id="totalOutput">—</strong>
+          </div>
+        </div>
+        <div class="bar-wrapper">
+          <div class="stacked-bar" aria-label="Principal vs Interest ratio">
+            <div class="bar-principal" id="principalBar" style="width: 100%"></div>
+            <div class="bar-interest" id="interestBar" style="width: 0%"></div>
+          </div>
+          <div class="bar-legend">
+            <span><i class="dot dot-principal"></i>Principal (<span id="principalPct">0%</span>)</span>
+            <span><i class="dot dot-interest"></i>Interest (<span id="interestPct">0%</span>)</span>
+          </div>
+        <div class="bar-wrapper">
+          <div class="stacked-bar" aria-label="Principal vs Interest ratio">
+            <div class="bar-principal" id="principalBar" style="width: 100%"></div>
+            <div class="bar-interest" id="interestBar" style="width: 0%"></div>
+          </div>
+          <div class="bar-legend">
+            <span><i class="dot dot-principal"></i>Principal (<span id="principalPct">0%</span>)</span>
+            <span><i class="dot dot-interest"></i>Interest (<span id="interestPct">0%</span>)</span>
+          </div>
+        </div>
+
+        <!-- Export CSV Button (disabled until valid inputs are entered) -->
+        <button type="button" id="exportCsvBtn" class="btn-export" disabled>
+          Export Summary &amp; Schedule (CSV)
+        </button>
+        </div>
+      </section>
+    </div>
+    <footer class="card-footer">
+      Developed by <strong>Mallikarjun Maralinganavar</strong>
+    </footer>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
